@@ -181,7 +181,7 @@ function newDeck(title) {
 }
 
 // Marco de la diapositiva: panel coral con título, ubicación, tipo de medio, ciudad y logo.
-function drawFrame(slide, site, title, A) {
+function drawFrame(slide, site, title, A, withMaps = false) {
   const white = { color: 'FFFFFF', fontFace: FONT, margin: 0, valign: 'top', align: 'left', isTextBox: true };
   const t = slideTexts(site);
   slide.background = { color: 'F6F6F6' };
@@ -192,7 +192,7 @@ function drawFrame(slide, site, title, A) {
   slide.addImage({ data: A['corner.png'], x: E(2608143), y: E(1112002), w: E(441564), h: E(441564), rotate: 90 });
   // PptxGenJS escribe el link sin escapar en el XML: se escapa aquí (& < > ").
   const xmlUrl = u => String(u).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const link = site.maps ? { url: xmlUrl(site.maps), tooltip: 'Abrir en Google Maps' } : null;
+  const link = withMaps && site.maps ? { url: xmlUrl(site.maps), tooltip: 'Abrir en Google Maps' } : null;
   slide.addImage({ data: A['pin.png'], x: E(248351), y: E(2212848), w: E(246065), h: E(246065), ...(link ? { hyperlink: link } : {}) });
   slide.addText([
     { text: t.location, options: { breakLine: true } },
@@ -217,7 +217,7 @@ function defineFotoLayouts(pptx) {
 }
 
 /**
- * opts: { title, sites, selected: Map título -> códigos, perSlide, zip, entryByName, quality, onProgress, noStatus }
+ * opts: { title, sites, selected: Map título -> códigos, perSlide, zip, entryByName, quality, onProgress, noStatus, maps (link a Google Maps; por ahora solo en la PPT en blanco) }
  * Cada sitio puede traer _existing (fotos {zip, entry} de una PPT ya hecha), _fillCodes (fotos a agregar)
  * y _noStatus (no repetir el recuadro de estatus en diapositivas de continuación).
  * Devuelve { blob, slides, withPhotos, pending, bySite: [[nº de diapositiva…] por sitio] }.
@@ -246,7 +246,7 @@ export async function renderPpt(opts) {
       const part = items.slice(a, b);
       const slide = part.length >= n ? pptx.addSlide() : pptx.addSlide({ masterName: 'BT_FOTOS_' + n });
       slideNo++; nums.push(slideNo);
-      drawFrame(slide, site, opts.title, A);
+      drawFrame(slide, site, opts.title, A, opts.maps);
       // Los espacios sin foto quedan vacíos (marcadores de imagen) para insertarlas a mano.
       if (part.length < n) slots.set(slideNo, { n, from: part.length, base: safeName(site.title), offset: a + (site._offset || 0) });
       const boxes = photoLayout(n);
@@ -361,7 +361,7 @@ export async function buildPpt(opts) {
 // Una diapositiva por ubicación con el marco de Beeyond y N marcadores de imagen de PowerPoint
 // (ícono para insertar la foto con un clic; se ajusta sola al espacio).
 export async function buildBlankPpt({ title, sites, slots, fileName, onProgress }) {
-  const out = await renderPpt({ title, sites, perSlide: slots, selected: new Map(), noStatus: true, onProgress });
+  const out = await renderPpt({ title, sites, perSlide: slots, selected: new Map(), noStatus: true, maps: true, onProgress });
   download(new Blob([out.blob], { type: PPTX_TYPE }), fileName);
   return { slides: sites.length };
 }

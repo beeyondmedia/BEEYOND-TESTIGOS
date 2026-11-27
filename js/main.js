@@ -285,7 +285,6 @@ function drawSlide() {
   const t = slideTexts(site);
   $('slide-campaign').textContent = $('ppt-title').value.trim() || defaultTitle();
   $('slide-location').textContent = t.location; $('slide-format').textContent = t.format; $('slide-city').textContent = t.city;
-  const maps = $('slide-maps'); maps.hidden = !site.maps; if (site.maps) maps.href = site.maps;
   const grid = $('slide-grid'); grid.replaceChildren();
   const n = Math.min(6, perSlide());
   // En una PPT ya hecha con espacio en su última diapositiva, esas fotos van primero.
