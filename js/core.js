@@ -160,6 +160,20 @@ export function suggest(sites, row, limit = 5) {
   }).filter(x => x.score >= 0.3).sort((a, b) => b.score - a.score).slice(0, limit);
 }
 
+// Link de Google Maps de una ubicación del plan: columna con el link, si la hay; si no, las coordenadas
+// (LAT/LONG o Latitud/Longitud); si tampoco, búsqueda de la dirección y la ciudad.
+export function mapsLink(row, address = '', city = '') {
+  const link = String(row.LINKMAPS || row.LINKGOOGLEMAPS || row.GOOGLEMAPS || row.LINKMAPA || row.MAPS || row.MAPA || row.LINK || '').trim();
+  if (/^https?:\/\/\S+$/i.test(link) && /google|goo\.gl|maps/i.test(link)) return link;
+  const num = v => { const t = String(v ?? '').trim().replace(',', '.'); if (!/^-?\d+(\.\d+)?$/.test(t)) return null; return Number(t); };
+  let lat = num(row.LAT || row.LATITUD || row.LATITUDE), lng = num(row.LONG || row.LNG || row.LON || row.LONGITUD || row.LONGITUDE);
+  if (lat != null && lng != null && Math.abs(lat) > 90 && Math.abs(lng) <= 90) [lat, lng] = [lng, lat];   // columnas al revés
+  if (lat != null && lng != null && (lat || lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180)
+    return `https://www.google.com/maps?q=${lat},${lng}`;
+  const q = [String(address).trim(), String(city).trim()].filter(Boolean).join(', ');
+  return q ? 'https://www.google.com/maps?q=' + encodeURIComponent(q) : '';
+}
+
 export function reconcile(report, plan, archives, mappings = {}, ledgerIn = {}) {
   const sites = [];
   const byTitle = new Map();
@@ -175,7 +189,9 @@ export function reconcile(report, plan, archives, mappings = {}, ledgerIn = {}) 
     // El plan puede traer "Ubicación" o "Dirección", "Media Owner" o "Proveedor"; sin columna de ciudad,
     // se toma del Nombre Crudos ("1. CDMX_Columna_…" -> CDMX).
     const format = row.VENUETYPE || row.TIPODEMEDIO || row.TIPODESOPORTE || row.TIPODEUBICACION || row.FORMATO || row.TIPO || '';
-    const site = { title, location: row.UBICACION || row.DIRECCION || '', provider: row.MEDIAOWNER || row.PROVEEDOR || '', city: row.CIUDAD || crudosCity(title) || cityFromAddress(row.UBICACION || row.DIRECCION), format, photos: [], notes: [] };
+    const location = row.UBICACION || row.DIRECCION || '';
+    const city = row.CIUDAD || crudosCity(title) || cityFromAddress(location);
+    const site = { title, location, provider: row.MEDIAOWNER || row.PROVEEDOR || '', city, format, maps: mapsLink(row, location, city), photos: [], notes: [] };
     sites.push(site); byTitle.set(title, site);
   }
   const ledger = { ...ledgerIn };

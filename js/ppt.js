@@ -190,13 +190,19 @@ function drawFrame(slide, site, title, A) {
   slide.addImage({ data: A['header-icon.png'], x: E(310896), y: E(533644), w: E(246065), h: E(246065) });
   slide.addText(title, { ...white, x: E(433791), y: E(592440), w: E(2565989), h: E(677113), fontSize: 16 });
   slide.addImage({ data: A['corner.png'], x: E(2608143), y: E(1112002), w: E(441564), h: E(441564), rotate: 90 });
-  slide.addImage({ data: A['pin.png'], x: E(248351), y: E(2212848), w: E(246065), h: E(246065) });
+  // PptxGenJS escribe el link sin escapar en el XML: se escapa aquí (& < > ").
+  const xmlUrl = u => String(u).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const link = site.maps ? { url: xmlUrl(site.maps), tooltip: 'Abrir en Google Maps' } : null;
+  slide.addImage({ data: A['pin.png'], x: E(248351), y: E(2212848), w: E(246065), h: E(246065), ...(link ? { hyperlink: link } : {}) });
   slide.addText([
     { text: t.location, options: { breakLine: true } },
     { text: '', options: { breakLine: true } },
     { text: ' ' + t.format + ' ' },
   ], { ...white, x: E(566928), y: E(2212848), w: E(2788920), h: E(992490), fontSize: 12 });
-  slide.addText(t.city, { ...white, x: E(145390), y: E(4550969), w: E(2854482), h: E(253746), fontSize: 12 });
+  slide.addText(t.city, { ...white, x: E(145390), y: E(4550969), w: link ? 1.6 : E(2854482), h: E(253746), fontSize: 12 });
+  // Link a Google Maps (sale de las coordenadas del plan), abajo a la derecha del panel.
+  if (link) slide.addText([{ text: 'Ver en Google Maps', options: { hyperlink: link, color: 'FFFFFF', underline: { style: 'sng', color: 'FFFFFF' } } }],
+    { ...white, x: 1.78, y: E(4550969), w: 1.4, h: E(253746), fontSize: 10, align: 'right', objectName: 'BT-MAPS' });
   slide.addImage({ data: A['logo.png'], x: E(8712403), y: E(4673498), w: E(557601), h: E(124358), rotate: 270 });
 }
 

@@ -160,3 +160,15 @@ test('plan sin Nombre Crudos: usa la Dirección con el número de # slide', asyn
   const v = await planFromSheets([{ ...sheet([{ A: 'Ubicación', B: 'Nombre Crudos' }, { A: 'VIEJA', B: '1. CDMX_A_Vieja' }]), hidden: true }, sheet([{ A: 'Dirección' }, { A: 'Nueva 1' }])]);
   assert.equal(v.sinCrudos, true); assert.equal(v.rows[0].NOMBRECRUDOS, '1. Nueva 1');
 });
+
+test('mapsLink: coordenadas, link propio, columnas al revés y búsqueda por dirección', async () => {
+  const { mapsLink, reconcile } = await import('../js/core.js');
+  assert.equal(mapsLink({ LAT: 19.3598207, LONG: -99.2785987 }), 'https://www.google.com/maps?q=19.3598207,-99.2785987');
+  assert.equal(mapsLink({ LATITUD: '19,33', LONGITUD: '-99,20' }), 'https://www.google.com/maps?q=19.33,-99.2');
+  assert.equal(mapsLink({ LAT: -99.2, LONG: 19.3 }), 'https://www.google.com/maps?q=19.3,-99.2');
+  assert.equal(mapsLink({ LINKMAPS: 'https://maps.app.goo.gl/abc', LAT: 1, LONG: 2 }), 'https://maps.app.goo.gl/abc');
+  assert.equal(mapsLink({}, 'Av. Reforma 222', 'CDMX'), 'https://www.google.com/maps?q=Av.%20Reforma%20222%2C%20CDMX');
+  assert.equal(mapsLink({}, '', ''), '');
+  const { sites } = reconcile([], [{ NOMBRECRUDOS: '3. CDMX_LANDMARK_Agraz', UBICACION: 'JUAN SALVADOR AGRAZ NO. 65', LAT: '19.3598207', LONG: '-99.2785987' }], new Map());
+  assert.match(sites[0].maps, /q=19\.3598207,-99\.2785987$/);
+});

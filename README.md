@@ -103,9 +103,11 @@ PPT ya hecha (opcional) ─┘                                                  
 | Ciudad | `Ciudad` | No |
 | Tipo de medio | `Venue Type`, `Tipo de medio`, `Tipo de soporte`, `Tipo de ubicación`, `Formato` o `Tipo` | No |
 | Número | `# slide` (solo si no hay Nombre Crudos) | No |
+| Google Maps | `LAT` y `LONG` (o `Latitud` y `Longitud`), o una columna `Link Maps` / `Google Maps` / `Mapa` con el link | No |
 
 - **Sin columna Nombre Crudos:** se usa la dirección como nombre: `N. Dirección`, con N de la columna `# slide` o el número de renglón. Direcciones repetidas se distinguen con `(2)`, `(3)`…
 - **Sin columna Ciudad:** se toma del Nombre Crudos (`1. CDMX_Columna_…` → `CDMX`) o de la dirección (CDMX, GDL, MTY, EDOMEX, QRO, PUE, CUN).
+- **Link de Google Maps:** si hay columna con link de Maps, se usa ese; si no, se arma con la latitud y longitud (si vienen al revés, se corrigen); si no hay ninguno, se busca la dirección y la ciudad en Google Maps.
 - **Tipo de medio:** si no hay columna, se toma del Nombre Crudos (`29. CDMX_LANDMARK_Tamarindos` → `LANDMARK`).
 - **Renglones de respaldo** sin nombre propio (p. ej. `SITIO DE BACK` repetido) se omiten y se avisa. Si hay un Nombre Crudos real repetido, la app se detiene y lo dice.
 
@@ -145,7 +147,7 @@ PPT ya hecha (opcional) ─┘                                                  
 
 ### 7.1 Diseño
 
-Tomado de *MP BUEN FIN PREVIA*: diapositiva 16:9 con panel coral a la izquierda (título de la presentación, número y ubicación, tipo de medio y ciudad), fotos a la derecha y logo de Beeyond. Los gráficos están en `assets/ppt/`. Usa la fuente **Rubik** (debe estar instalada en la computadora que abre la PPT para verse igual).
+Tomado de *MP BUEN FIN PREVIA*: diapositiva 16:9 con panel coral a la izquierda (título de la presentación, número y ubicación, tipo de medio y ciudad), fotos a la derecha y logo de Beeyond. En el panel va **Ver en Google Maps** (abajo, junto a la ciudad) y el ícono de ubicación también abre el mapa; en la presentación con clic (en modo presentación) o Ctrl + clic (al editar). Los gráficos están en `assets/ppt/`. Usa la fuente **Rubik** (debe estar instalada en la computadora que abre la PPT para verse igual).
 
 ### 7.2 Acomodo de las fotos (según *Fotos por diapositiva*)
 
