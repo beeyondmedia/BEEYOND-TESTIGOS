@@ -1,3 +1,5 @@
+> **Se mudó (30 nov 2026):** Testigos ahora es la sección **Comprobación** de <https://beeyondmedia.github.io/comprobacion/#testigos> (código en `beeyondmedia/comprobacion`, carpeta `testigos/`). Esta página solo redirige allá; el código de abajo es la versión anterior.
+
 # Beeyond · Testigos
 
 App web interna de Beeyond Media para armar los **testigos fotográficos** de cada campaña: toma el plan de medios, el reporte de monitoreo de Media Nitro y el ZIP de fotos; relaciona cada foto con su ubicación del plan, la renombra con el **Nombre Crudos** y genera la **presentación (PPT)** con el diseño de Beeyond, lista para entregar o para cargar en la app de **Comprobación**.
